@@ -1,5 +1,5 @@
 """
-Low level functions to format graphs
+Low-level functions to format graphs
 """
 
 import math
@@ -33,7 +33,7 @@ def clamp(value, min=-math.inf, max=math.inf):
 def format_graph(G, **options) -> str:
     """
     Format a networkx graph using nx.draw (using matplotlib) and
-    return a SVG string that encodes the graph.
+    return an SVG string encoding the graph.
     """
 
     global node_size
@@ -53,7 +53,7 @@ def format_graph(G, **options) -> str:
         # "font_size": 12,        # Harmonized
         # "node_color": "white",  # Set below
         # "edgecolors": "black",  # Set below
-        # "width": 5,             # Marmonized
+        # "width": 5,             # Harmonized
     }
     draw_options.update(options)
 
@@ -83,7 +83,7 @@ def format_graph(G, **options) -> str:
 
 def get_svg_graph() -> str:
     """
-    Retrieves SVG XML from what has already been stored the matplotlib buffer
+    Retrieves SVG XML from what has already been stored in the matplotlib buffer
     pyplot. Return the XML SVG string.
     """
 
@@ -93,14 +93,14 @@ def get_svg_graph() -> str:
     graph_svg = buffer.getvalue()
     buffer.close()
 
-    # TODO: In the future if probably want to base64 encode.
+    # TODO: In the future, if we want to base64 encode.
     # Use: base64.b64encode(some peice of image_svg)
     return graph_svg.decode("utf-8")
 
 
 def get_png_graph() -> bytes:
     """
-    Retrieves SVG XML from what has already been stored the matplotlib buffer
+    Retrieves SVG XML from what has already been stored in the matplotlib buffer
     pyplot. Return the XML SVG string.
     """
 
@@ -110,7 +110,7 @@ def get_png_graph() -> bytes:
     graph_png = buffer.getvalue()
     buffer.close()
 
-    # TODO: In the future if probably want to base64 encode.
+    # TODO: In the future, we want to base64 encode.
     # Use: base64.b64encode(some peice of image_svg)
     return graph_png
 
@@ -134,9 +134,9 @@ def hierarchy_pos(
       Based on this, leaf nodes at higher levels get the same space as leaf
       nodes very deep in the tree.
 
-    We use use both of these approaches simultaneously with ``leaf_vs_root_factor``
-    determining how much of the horizontal space is based on the bottom up
-    or top down approaches.  ``0`` gives pure bottom up, while 1 gives pure top
+    We use both of these approaches simultaneously with ``leaf_vs_root_factor. ``
+    determining how much of the horizontal space is based on the bottom-up or top-down approaches.  
+    ``0`` gives pure bottom-up, while 1 gives pure top-
     down.
 
     From EoN (Epidemics on Networks): a fast, flexible Python package
@@ -194,7 +194,7 @@ def hierarchy_pos(
         return cached_pair
 
     # These get swapped if tree edge directions point to the root.
-    decendants = nx.descendants
+    descendants = nx.descendants
     out_degree = G.out_degree if hasattr(G, "out_degree") else G.degree
     neighbors = G.neighbors
 
@@ -202,11 +202,11 @@ def hierarchy_pos(
         if isinstance(G, nx.DiGraph):
             zero_outs = [n for n in G.out_degree() if n[1] == 0]
             if len(zero_outs) == 1 and len(G) > 2:
-                # We unequivocally have a directed that points from leave to the root.
-                # The case where we have a one or two node graph is ambiguous.
+                # We have a directed edge from a leaf to the root.
+                # The case where we have a one- or two-node graph is ambiguous.
                 root = list(nx.topological_sort(G))[-1]
                 # Swap motion functions
-                decendants = nx.ancestors
+                descendants = nx.ancestors
                 out_degree = G.in_degree
                 neighbors = G.predecessors
             else:
@@ -352,7 +352,7 @@ def harmonize_parameters(G, draw_options: dict):
         draw_options["width"] = width
 
     if "font_size" not in draw_options:
-        # FIXME: should also take into consideration max width of label.
+        # FIXME: should also take into consideration the maximum width of a label.
         font_size = clamp(
             int((node_size * DEFAULT_POINT_SIZE) / DEFAULT_NODE_SIZE), min=1, max=18
         )
