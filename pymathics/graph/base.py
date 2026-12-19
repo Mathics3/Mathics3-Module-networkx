@@ -217,8 +217,8 @@ class _NetworkXBuiltin(Builtin):
         #
         # Graphs with fewer vertices in a graph should appear before
         # nodes with more vertices. This property is captured by the
-        # 3rd position, of the order tuple. A hash of the object is put
-        # last for two graphs are structurally the same but different, so that
+        # 3rd position of the order tuple. A hash of the object is put
+        # last for two graphs that are structurally the same but different, so that
         # the same graph object will appear consecutively in a Sort[].
         return (
             GRAPH_EXPRESSION_ELT_ORDER,
@@ -287,10 +287,10 @@ class Graph(Atom):
         self.mixed = kwargs.get("mixed", False)
 
         # Here we define types that appear on some, but not all
-        # graphs. So these are optional, which we given an initial
+        # graphs. So these are optional, and we give an initial
         # value of None
 
-        # Some graphs has a second int parameter like HknHarary
+        # Some graphs have a second int parameter like HknHarary
         self.n: int | None = None
 
         # Trees have a root
@@ -412,8 +412,8 @@ class Graph(Atom):
         #
         # Graphs with fewer vertices in a graph should appear before
         # nodes with more vertices. This property is captured by the
-        # 3rd position, of the order tuple. A hash of the object is put
-        # last for two graphs are structurally the same but different, so that
+        # 3rd position of the order tuple. A hash of the object is put
+        # last for two graphs that are structurally the same but different, so that
         # the same graph object will appear consecutively in a Sort[].
         return (
             GRAPH_EXPRESSION_ELT_ORDER,
@@ -483,8 +483,8 @@ def _process_graph_options(g: Graph, options: dict) -> None:
     Handle common graph-related options like VertexLabels, PlotLabel, VertexShape, etc.
     """
     # FIXME: for now we are adding both to both g and g.G.
-    # g is where it is used in format. However we should wrap this as our object.
-    # Access in G which might be better, currently isn't used.
+    # g is where it is used in format. However, we should wrap this as our object.
+    # Access in G might be better; currently, it isn't used.
     g.G.vertex_labels = g.vertex_labels = (
         options["System`VertexLabels"].to_python()
         if "System`VertexLabels" in options
@@ -672,8 +672,8 @@ def _create_graph(
             add_vertex(v)
 
     known_edges = set(edges)
-    # It is simpler to just recompute this than change the above to work
-    # incrementally
+    # It is simpler to recompute this than change the above to work
+    # incrementally.
     known_vertices = set(vertices)
 
     def track_edges(*edges):
@@ -801,7 +801,7 @@ def _create_graph(
             attr_dict = attr_dict or empty_dict
             G.add_edge(u, v, **attr_dict)
 
-    # For what is this?
+    # What is this for?
     _EdgeCollection(
         edges,
         edge_properties,
@@ -1016,7 +1016,7 @@ class EdgeList(_PatternList):
 
     <dl>
       <dt>'EdgeList'[$g$]
-      <dd>gives the list of edges that defines $g$
+      <dd>gives the list of edges that define $g$
     </dl>
     """
 
