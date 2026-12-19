@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 Core routines for working with Graphs.
 """
@@ -7,16 +5,19 @@ Core routines for working with Graphs.
 # uses NetworkX
 
 from collections import defaultdict
+from collections.abc import Callable
 from inspect import isgenerator
-from typing import Callable, Optional, Union
+from typing import Final, Optional, Union
 
 from mathics.builtin.no_meaning.infix_extra import (
     DirectedEdge as GenericDirectedEdge,
+)
+from mathics.builtin.no_meaning.infix_extra import (
     UndirectedEdge as GenericUndirectedEdge,
 )
+from mathics.core.atoms import Integer, Integer0, Integer1, Integer2, String
 from mathics.core.attributes import A_PROTECTED, A_READ_PROTECTED
 from mathics.core.builtin import AtomBuiltin, Builtin
-from mathics.core.atoms import Integer, Integer0, Integer1, Integer2, String
 from mathics.core.convert.expression import ListExpression, from_python, to_mathics_list
 from mathics.core.element import BaseElement
 from mathics.core.evaluation import Evaluation
@@ -85,14 +86,16 @@ DEFAULT_GRAPH_OPTIONS = {
 
 import networkx as nx
 
+SymbolProperty = Symbol("System`Property")
+
 
 def graph_helper(
     graph_generator_func: Callable,
     options: dict,
     can_digraph: bool,
-    graph_layout: Optional[str],
+    graph_layout: str | None,
     evaluation,
-    root: Optional[int] = None,
+    root: int | None = None,
     *args,
     **kwargs,
 ) -> Optional["Graph"]:
@@ -136,7 +139,7 @@ def has_directed_option(options: dict) -> bool:
     return options.get("System`DirectedEdges", False)
 
 
-_default_minimum_distance = 0.3
+_DEFAULT_MIMIMUM_DISTANCE: Final[float] = 0.3
 
 
 def _vertex_style(expr):
@@ -165,7 +168,7 @@ class _NetworkXBuiltin(Builtin):
 
     options = DEFAULT_GRAPH_OPTIONS
 
-    messages = {
+    messages: Final[dict[str, str]] = {
         "graph": "Expected a graph at position 1 in ``.",
         "inv": "The `1` at position `2` in `3` does not belong to the graph at position 1.",
     }
@@ -190,6 +193,7 @@ class _NetworkXBuiltin(Builtin):
         elif head is SymbolList:
             return _graph_from_list(graph.elements, options)
         elif not quiet:
+
             evaluation.message(self.get_name(), "graph", expr)
 
     def _evaluate_atom(self, graph, options, compute):
@@ -220,7 +224,7 @@ class _NetworkXBuiltin(Builtin):
             GRAPH_EXPRESSION_ELT_ORDER,
             SymbolGraph,
             len(self.vertices),
-            tuple(),
+            (),
             2,
             hash(self),
         )
@@ -232,9 +236,11 @@ class _FullGraphRewrite(Exception):
 
 def _normalize_edges(edges):
     for edge in edges:
-        if edge.has_form("System`Property", 2):
+        if edge.has_form(SymbolProperty, 2):
             expr, prop = edge.elements
-            yield Expression(edge.get_head(), list(_normalize_edges([expr]))[0], prop)
+            yield Expression(
+                edge.get_head(), next(iter(_normalize_edges([expr]))), prop
+            )
         elif edge.get_head_name() == "System`Rule":
             yield Expression(SymbolDirectedEdge, *edge.elements)
         else:
@@ -276,7 +282,7 @@ class Graph(Atom):
     options = DEFAULT_GRAPH_OPTIONS
 
     def __init__(self, Gr, **kwargs):
-        super(Graph, self).__init__()
+        super().__init__()
         self.G = Gr
         self.mixed = kwargs.get("mixed", False)
 
@@ -285,10 +291,10 @@ class Graph(Atom):
         # value of None
 
         # Some graphs has a second int parameter like HknHarary
-        self.n: Optional[int] = None
+        self.n: int | None = None
 
         # Trees have a root
-        self.root: Optional[int] = None
+        self.root: int | None = None
 
     def __hash__(self):
         return hash(("Pymathics`Graph", self.G))
@@ -341,11 +347,11 @@ class Graph(Atom):
         normalized_edges_to_delete = list(_normalize_edges(edges_to_delete))
 
         for edge in normalized_edges_to_delete:
-            if edge.has_form("DirectedEdge", 2):
+            if edge.has_form(SymbolDirectedEdge, 2):
                 if directed:
                     u, v = edge.elements
                     G.remove_edge(u, v)
-            elif edge.has_form("UndirectedEdge", 2):
+            elif edge.has_form(SymbolUndirectedEdge, 2):
                 u, v = edge.elements
                 if directed:
                     G.remove_edge(u, v)
@@ -413,7 +419,7 @@ class Graph(Atom):
             GRAPH_EXPRESSION_ELT_ORDER,
             SymbolGraph,
             len(self.vertices),
-            tuple(),
+            (),
             2,
             hash(self),
         )
@@ -454,7 +460,7 @@ class Graph(Atom):
 
 
 def _parse_item(x, attr_dict=None):
-    if x.has_form("Property", 2):
+    if x.has_form(SymbolProperty, 2):
         expr, prop = x.elements
         attr_dict = _parse_property(prop, attr_dict)
         return _parse_item(expr, attr_dict)
@@ -590,7 +596,7 @@ def _auto_layout(G: Graph, warn):
 
 
 def _convert_networkx_graph(G: Graph, options: dict):
-    mapping = dict((v, Integer(i)) for i, v in enumerate(G.nodes))
+    mapping = {v: Integer(i) for i, v in enumerate(G.nodes)}
     G = nx.relabel_nodes(G, mapping)
     [Expression(SymbolUndirectedEdge, u, v) for u, v in G.edges]
     return Graph(
@@ -609,7 +615,7 @@ def _create_graph(
     vertex_properties = []
 
     def add_vertex(x, attr_dict=None):
-        if x.has_form("Property", 2):
+        if x.has_form(SymbolProperty, 2):
             expr, prop = x.elements
             attr_dict = _parse_property(prop, attr_dict)
             return add_vertex(expr, attr_dict)
@@ -648,7 +654,7 @@ def _create_graph(
     def add_vertex(x, attr_dict=None):
         if attr_dict is None:
             attr_dict = {}
-        if x.has_form("Pymathics`Property", 2):
+        if x.has_form(SymbolProperty, 2):
             expr, prop = x.elements
             attr_dict.update(_parse_property(prop, attr_dict))
             return add_vertex(expr, attr_dict)
@@ -695,7 +701,7 @@ def _create_graph(
                 msg=f"{r} is an atom, and hence does not define an edge."
             )
 
-        if r.has_form("Pymathics`Property", None):
+        if r.has_form(SymbolProperty, None):
             expr, prop = r.elements
             attr_dict.update(_parse_property(prop, attr_dict))
             return parse_edge(expr, attr_dict)
@@ -996,7 +1002,7 @@ class EdgeIndex(_NetworkXBuiltin):
             # FIXME: check if directionality must be considered or not.
             try:
                 i = list(graph.edges).index(v.elements)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 self._not_an_edge(expression, Integer2, evaluation)
                 return
             return Integer(i + 1)
@@ -1434,7 +1440,7 @@ class VertexDelete(_NetworkXBuiltin):
 
     summary_text = "remove a vertex"
 
-    def eval(self, graph, what, expression, evaluation, options) -> Optional[Graph]:
+    def eval(self, graph, what, expression, evaluation, options) -> Graph | None:
         "expression: VertexDelete[graph_, what_, OptionsPattern[VertexDelete]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:
@@ -1573,7 +1579,7 @@ class EdgeDelete(_NetworkXBuiltin):
 
     summary_text = "remove an edge"
 
-    def eval(self, graph, what, expression, evaluation, options) -> Optional[Graph]:
+    def eval(self, graph, what, expression, evaluation, options) -> Graph | None:
         "expression: EdgeDelete[graph_, what_, OptionsPattern[EdgeDelete]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:

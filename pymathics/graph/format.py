@@ -1,22 +1,25 @@
-1  # -*- coding: utf-8 -*-
-
 """
 Low level functions to format graphs
 """
 
 import math
-import networkx as nx
 import random
-
 from io import BytesIO
+from typing import Final
+
+import networkx as nx
 from matplotlib import pyplot
 
 cached_pair = None
-node_size = 300  # this is networkx's default size
+node_size: int = 300  # this is networkx's default size
 
-DEFAULT_NODE_SIZE = 300.0
-DEFAULT_POINT_SIZE = 16
-LAYOUT_DENSITY_EXPONENT = {"circular": 0.9, "spiral_equidistant": 0.7, "spiral": 0.6}
+DEFAULT_NODE_SIZE: Final[float] = 300.0
+DEFAULT_POINT_SIZE: Final[int] = 16
+LAYOUT_DENSITY_EXPONENT: Final[dict[str, float]] = {
+    "circular": 0.9,
+    "spiral_equidistant": 0.7,
+    "spiral": 0.6,
+}
 
 
 def clamp(value, min=-math.inf, max=math.inf):
@@ -59,7 +62,7 @@ def format_graph(G, **options) -> str:
         draw_options["with_labels"] = bool(vertex_labels)
 
     if hasattr(G, "title") and G.title:
-        fig, ax = pyplot.subplots()  # Create a figure and an axes
+        _fig, ax = pyplot.subplots()  # Create a figure and an axes
         ax.set_title(G.title)
 
     layout_fn = None
@@ -95,7 +98,7 @@ def get_svg_graph() -> str:
     return graph_svg.decode("utf-8")
 
 
-def get_png_graph() -> BytesIO:
+def get_png_graph() -> bytes:
     """
     Retrieves SVG XML from what has already been stored the matplotlib buffer
     pyplot. Return the XML SVG string.
@@ -288,7 +291,7 @@ def hierarchy_pos(
             ]
         )
 
-    rootpos, leafpos, leaf_count = _hierarchy_pos(
+    rootpos, leafpos, _leaf_count = _hierarchy_pos(
         G,
         root,
         0,
@@ -307,19 +310,19 @@ def hierarchy_pos(
         )
     #    pos = {node:(leaf_vs_root_factor*x1+(1-leaf_vs_root_factor)*x2, y1) for ((x1,y1), (x2,y2)) in (leafpos[node], rootpos[node]) for node in rootpos}
     xmax = max(x for x, y in pos.values())
-    y_list = {}
+    y_dict: dict[int, set] = {}
     for node in pos:
         x, y = pos[node] = (pos[node][0] * width / xmax, pos[node][1])
-        y_list[y] = y_list.get(y, set([]))
-        y_list[y].add(x)
+        y_dict[y] = y_dict.get(y, set())
+        y_dict[y].add(x)
 
     min_sep = xmax
-    for y in y_list.keys():
-        x_list = sorted(y_list[y])
-        n = len(x_list) - 1
+    for y, x in y_dict.items():
+        x_sorted = sorted(x)
+        n = len(x_sorted) - 1
         if n <= 0:
             continue
-        min_sep = min([x_list[i + 1] - x_list[i] for i in range(n)] + [min_sep])
+        min_sep = min([x_sorted[i + 1] - x_sorted[i] for i in range(n)] + [min_sep])
     cached_pair = pos, min_sep
     return cached_pair
 
@@ -370,8 +373,8 @@ def png_format_graph(G, **options):
     return get_png_graph()
 
 
-def spiral_equidistant_layout(G, *args, **kwargs):
-    return nx.spiral_layout(G, equidistant=True, *args, **kwargs)
+def spiral_equidistant_layout(G, **kwargs):
+    return nx.spiral_layout(G, equidistant=True, **kwargs)
 
 
 def tree_layout(G):
