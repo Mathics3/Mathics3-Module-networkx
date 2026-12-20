@@ -1,10 +1,7 @@
-# -*- coding: utf-8 -*-
 import time
-from typing import Optional
 
 from mathics.core.load_builtin import import_and_load_builtins
 from mathics.core.symbols import Symbol
-from mathics.core.load_builtin import import_and_load_builtins
 from mathics.session import MathicsSession
 
 import_and_load_builtins()
@@ -16,7 +13,6 @@ session = MathicsSession(character_encoding="ASCII")
 
 
 def reset_session(add_builtin=True, catch_interrupt=False):
-    global session
     session.reset()
 
 
@@ -39,7 +35,7 @@ def check_evaluation(
     to_string_expr: bool = True,
     to_string_expected: bool = True,
     to_python_expected: bool = False,
-    expected_messages: Optional[tuple] = None,
+    expected_messages: tuple | None = None,
 ):
     """
     Helper function to test Mathics expression against
@@ -94,9 +90,11 @@ def check_evaluation(
             else:
                 expected = evaluate(f"HoldForm[{str_expected}]").elements[0]
         else:
-            expected = evaluate(str_expected)
-            if to_python_expected:
-                expected = expected.to_python(string_quotes=False)
+            expected = (
+                evaluate(str_expected).to_python(string_quotes=False)
+                if to_python_expected
+                else evaluate(str_expected)
+            )
 
     print(time.asctime())
     if failure_message:

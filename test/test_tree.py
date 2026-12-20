@@ -2,6 +2,7 @@
 """
 Unit tests for pymathics.graph.tree
 """
+
 from test.helper import check_evaluation, evaluate_value
 
 

@@ -2,6 +2,7 @@
 """
 Unit tests for pymathics.graph.components
 """
+
 from test.helper import check_evaluation, evaluate, evaluate_value
 
 
