@@ -5,7 +5,7 @@ Measures include basic measures, such as the number of vertices and edges, \
 connectivity, degree measures, centrality, and so on.
 """
 
-from typing import Optional
+from typing import ClassVar, Final
 
 import networkx as nx
 from mathics.core.atoms import Integer, Integer1, Integer2, Integer3
@@ -28,17 +28,18 @@ class _PatternCount(_NetworkXBuiltin):
     Counts of vertices or edges, allowing rules to specify the graph.
     """
 
-    no_doc = True
+    no_doc: ClassVar[bool] = True
 
-    def eval(self, graph, expression, evaluation, options) -> Optional[Integer]:
+    def eval(self, graph, expression, evaluation, options) -> Integer | None:
         "expression: %(name)s[graph_, OptionsPattern[%(name)s]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:
             return Integer(len(self._items(graph)))
+        return None
 
     def eval_patt(
         self, graph, patt, expression, evaluation, options
-    ) -> Optional[Expression]:
+    ) -> Expression | None:
         "expression: %(name)s[graph_, patt_, OptionsPattern[%(name)s]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:
@@ -50,6 +51,7 @@ class _PatternCount(_NetworkXBuiltin):
                     patt,
                 ),
             )
+        return None
 
 
 class EdgeCount(_PatternCount):
@@ -76,7 +78,7 @@ class EdgeCount(_PatternCount):
     """
 
     no_doc = False
-    summary_text = "count edges in graph"
+    summary_text: Final[str] = "count edges in graph"
 
     def _items(self, graph):
         return graph.G.edges
@@ -127,11 +129,11 @@ class GraphDistance(_NetworkXBuiltin):
      = {Infinity, 1, 0, 1, 1}
     """
 
-    summary_text = "get path distance"
+    summary_text: Final[str] = "get path distance"
 
     def eval_s(
         self, graph, s, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[ListExpression]:
+    ) -> ListExpression | None:
         "expression: GraphDistance[graph_, s_, OptionsPattern[GraphDistance]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:
@@ -139,6 +141,7 @@ class GraphDistance(_NetworkXBuiltin):
             d = nx.shortest_path_length(graph.G, source=s, weight=weight)
             inf = Expression(SymbolDirectedInfinity, Integer1)
             return to_mathics_list(*[d.get(v, inf) for v in graph.vertices])
+        return None
 
     def eval_s_t(self, graph, s, t, expression, evaluation: Evaluation, options: dict):
         "expression: GraphDistance[graph_, s_, t_, OptionsPattern[GraphDistance]]"
@@ -187,7 +190,7 @@ class VertexCount(_PatternCount):
     """
 
     no_doc = False
-    summary_text = "count vertices in graph"
+    summary_text: Final[str] = "count vertices in graph"
 
     def _items(self, graph):
         return graph.G.nodes
@@ -223,8 +226,8 @@ class VertexDegree(_NetworkXBuiltin):
      = {1, 3, 1, 1}
     """
 
-    no_doc = False
-    summary_text = "list graph vertex degrees"
+    no_doc: bool = False
+    summary_text: Final[str] = "list graph vertex degrees"
 
     def eval(self, graph, evaluation, options):
         "%(name)s[graph_, OptionsPattern[%(name)s]]"

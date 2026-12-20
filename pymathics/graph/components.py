@@ -59,6 +59,7 @@ generated/networkx.algorithms.components.strongly_connected_components.html</url
             )
             components = [to_mathics_list(*sorted(c)) for c in connect_fn(graph.G)]
             return ListExpression(*components)
+        return None
 
 
 # This goes in Path, Cycles, Flows
@@ -128,3 +129,4 @@ generated/networkx.algorithms.components.weakly_connected_components.html</url>,
             for component in components:
                 result.append(sorted(component))
             return to_mathics_list(*result)
+        return None

@@ -11,7 +11,7 @@ import networkx as nx
 from matplotlib import pyplot
 
 cached_pair = None
-node_size: int = 300  # this is networkx's default size
+node_size: float = 300.0  # this is networkx's default size
 
 DEFAULT_NODE_SIZE: Final[float] = 300.0
 DEFAULT_POINT_SIZE: Final[int] = 16
@@ -30,7 +30,7 @@ def clamp(value, min=-math.inf, max=math.inf):
     return value
 
 
-def format_graph(G, **options) -> str:
+def format_graph(G, **options):
     """
     Format a networkx graph using nx.draw (using matplotlib) and
     return an SVG string encoding the graph.
