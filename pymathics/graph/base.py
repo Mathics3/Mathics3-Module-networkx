@@ -260,7 +260,7 @@ def _edge_weights(options):
     expr = options.get("EdgeWeight")
     if expr is None:
         return []
-    if not expr.has_form("List", None):
+    if not expr.has_form(SymbolList, None):
         return []
     return expr.elements
 

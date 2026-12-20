@@ -55,6 +55,10 @@ dev = [
 # File of codespell words to ignore
 ignore-words = "codespell-ignore.txt"
 
+[tool.mypy]
+namespace_packages = true
+explicit_package_bases = true
+
 [tool.ruff.lint]
 # Currently, import sorting is handled by isort, not ruff.
 ignore = ["I001"]

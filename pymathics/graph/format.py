@@ -135,7 +135,7 @@ def hierarchy_pos(
       nodes very deep in the tree.
 
     We use both of these approaches simultaneously with ``leaf_vs_root_factor. ``
-    determining how much of the horizontal space is based on the bottom-up or top-down approaches.  
+    determining how much of the horizontal space is based on the bottom-up or top-down approaches.
     ``0`` gives pure bottom-up, while 1 gives pure top-
     down.
 
@@ -281,7 +281,9 @@ def hierarchy_pos(
 
     xcenter = width / 2.0
     if isinstance(G, nx.DiGraph):
-        leafcount = len([node for node in decendants(G, root) if out_degree(node) == 0])
+        leafcount = len(
+            [node for node in descendants(G, root) if out_degree(node) == 0]
+        )
     elif isinstance(G, nx.Graph):
         leafcount = len(
             [
