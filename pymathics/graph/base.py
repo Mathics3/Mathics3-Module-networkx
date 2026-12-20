@@ -86,7 +86,7 @@ DEFAULT_GRAPH_OPTIONS = {
 
 import networkx as nx
 
-SymbolProperty = Symbol("System`Property")
+SymbolProperty = Symbol("Pymathics`Property")
 
 
 def graph_helper(
@@ -151,13 +151,13 @@ def _edge_style(expr):
 
 
 def _parse_property(expr, attr_dict=None):
-    if expr.has_form("Rule", 2):
+    if expr.has_form(SymbolRule, 2):
         name, value = expr.elements
         if isinstance(name, Symbol):
             if attr_dict is None:
                 attr_dict = {}
             attr_dict[name.get_name()] = value
-    elif expr.has_form("List", None):
+    elif expr.has_form(SymbolList, None):
         for element in expr.elements:
             attr_dict = _parse_property(element, attr_dict)
     return attr_dict
@@ -1318,9 +1318,9 @@ class PropertyValue(Builtin):
         name_str = name.get_name()
         if isinstance(graph, Graph):
             if (
-                item.has_form("Rule", 2)
-                or item.has_form("DirectedEdge", 2)
-                or item.has_form("UndirectedEdge", 2)
+                item.has_form(SymbolRule, 2)
+                or item.has_form(SymbolDirectedEdge, 2)
+                or item.has_form(SymbolUndirectedEdge, 2)
             ):
                 item_g = graph.G.edges().get(item.elements)
             else:
