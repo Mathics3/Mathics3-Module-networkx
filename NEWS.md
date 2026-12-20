@@ -22,7 +22,7 @@ Track API changes in Mathics3 Kernel.
 Feb 8, 2025
 
 Documentation has been revised to make better use of TeX math mode.
-Adjust and correct packaging (thanks to Atri Bhattacharya for testing and packaging in OpenSUSE) .
+Adjusted and corrected packaging (thanks to Atri Bhattacharya for testing and packaging in openSUSE).
 
 8.0.0
 -----
@@ -49,20 +49,20 @@ Aug 10, 2025
 6.0.0
 -----
 
-Revise for 6.0.0 Mathics3 API and current Mathics3 builtin standards
+Revise for 6.0.0 Mathics3 API and current Mathics3 built-in standards
 described in [Guidelines for Writing
 Documentation](https://mathics-development-guide.readthedocs.io/en/latest/extending/developing-code/extending/documentation-markup.html#guidelines-for-writing-documentation).
 
-This package has undergone a major overhaul. Modules have been split out along into logical groups following the documentation structure.
+This package has undergone a major overhaul. Modules have been split out into logical groups following the documentation structure.
 
 We have gradually been rolling in more Python type annotations and
-have been using current Python practices. Tools such as using
+have been using current Python practices. Tools such as
 ``isort``, ``black`` and ``flake8`` are used as well.
 
 Evaluation methods of built-in functions start ``eval_`` not
 ``apply_``.
 
-There is more refactoring more to do here, Upgrade to NetworkX is also
+There is more refactoring to do here; upgrading to NetworkX is also
 desirable.
 
 5.0.0.alpha0

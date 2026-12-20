@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 name = "Mathics3-Module-networkx"
 description = "Mathics3 Graph Module using NetworkX"
 dependencies = [
-        "Mathics3>=10.0.0",
+        "Mathics3>=10.0.1",
         "Mathics3-Module-Base",
         "mpmath>=1.2.0",
         "networkx>=3.0.0",
@@ -19,21 +19,21 @@ dependencies = [
         "matplotlib",
         "scipy>=1.10.0",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 readme = "README.rst"
 license = "GPL-3.0-or-later"
 keywords = ["Mathematica", "Wolfram", "Interpreter", "Shell", "Math", "CAS"]
 maintainers = [
-    {name = "Mathics3 Group", email = "mathics-devel@googlegroups.com"},
+    {name = "Mathics3 Group"},
 ]
 classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: Scientific/Engineering",
@@ -50,6 +50,18 @@ Downloads = "https://github.com/Mathics3/Mathics3-Module-networkx/releases"
 dev = [
     "pytest",
 ]
+
+[tool.codespell]
+# File of codespell words to ignore
+ignore-words = "codespell-ignore.txt"
+
+[tool.mypy]
+namespace_packages = true
+explicit_package_bases = true
+
+[tool.ruff.lint]
+# Currently, import sorting is handled by isort, not ruff.
+ignore = ["I001"]
 
 [tool.setuptools]
 packages = [

@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
 """
 Graph Components and Connectivity
 """
-
-from typing import Optional
 
 import networkx as nx
 from mathics.core.convert.expression import to_mathics_list
@@ -51,7 +48,7 @@ generated/networkx.algorithms.components.strongly_connected_components.html</url
 
     def eval(
         self, graph, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[ListExpression]:
+    ) -> ListExpression | None:
         "expression: ConnectedComponents[graph_, OptionsPattern[%(name)s]]"
         graph = self._build_graph(graph, evaluation, options, expression)
         if graph:

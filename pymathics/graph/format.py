@@ -1,22 +1,25 @@
-1  # -*- coding: utf-8 -*-
-
 """
-Low level functions to format graphs
+Low-level functions to format graphs
 """
 
 import math
-import networkx as nx
 import random
-
 from io import BytesIO
+from typing import Final
+
+import networkx as nx
 from matplotlib import pyplot
 
 cached_pair = None
-node_size = 300  # this is networkx's default size
+node_size: int = 300  # this is networkx's default size
 
-DEFAULT_NODE_SIZE = 300.0
-DEFAULT_POINT_SIZE = 16
-LAYOUT_DENSITY_EXPONENT = {"circular": 0.9, "spiral_equidistant": 0.7, "spiral": 0.6}
+DEFAULT_NODE_SIZE: Final[float] = 300.0
+DEFAULT_POINT_SIZE: Final[int] = 16
+LAYOUT_DENSITY_EXPONENT: Final[dict[str, float]] = {
+    "circular": 0.9,
+    "spiral_equidistant": 0.7,
+    "spiral": 0.6,
+}
 
 
 def clamp(value, min=-math.inf, max=math.inf):
@@ -30,7 +33,7 @@ def clamp(value, min=-math.inf, max=math.inf):
 def format_graph(G, **options) -> str:
     """
     Format a networkx graph using nx.draw (using matplotlib) and
-    return a SVG string that encodes the graph.
+    return an SVG string encoding the graph.
     """
 
     global node_size
@@ -50,7 +53,7 @@ def format_graph(G, **options) -> str:
         # "font_size": 12,        # Harmonized
         # "node_color": "white",  # Set below
         # "edgecolors": "black",  # Set below
-        # "width": 5,             # Marmonized
+        # "width": 5,             # Harmonized
     }
     draw_options.update(options)
 
@@ -59,7 +62,7 @@ def format_graph(G, **options) -> str:
         draw_options["with_labels"] = bool(vertex_labels)
 
     if hasattr(G, "title") and G.title:
-        fig, ax = pyplot.subplots()  # Create a figure and an axes
+        _fig, ax = pyplot.subplots()  # Create a figure and an axes
         ax.set_title(G.title)
 
     layout_fn = None
@@ -80,7 +83,7 @@ def format_graph(G, **options) -> str:
 
 def get_svg_graph() -> str:
     """
-    Retrieves SVG XML from what has already been stored the matplotlib buffer
+    Retrieves SVG XML from what has already been stored in the matplotlib buffer
     pyplot. Return the XML SVG string.
     """
 
@@ -90,14 +93,14 @@ def get_svg_graph() -> str:
     graph_svg = buffer.getvalue()
     buffer.close()
 
-    # TODO: In the future if probably want to base64 encode.
+    # TODO: In the future, if we want to base64 encode.
     # Use: base64.b64encode(some peice of image_svg)
     return graph_svg.decode("utf-8")
 
 
-def get_png_graph() -> BytesIO:
+def get_png_graph() -> bytes:
     """
-    Retrieves SVG XML from what has already been stored the matplotlib buffer
+    Retrieves SVG XML from what has already been stored in the matplotlib buffer
     pyplot. Return the XML SVG string.
     """
 
@@ -107,7 +110,7 @@ def get_png_graph() -> BytesIO:
     graph_png = buffer.getvalue()
     buffer.close()
 
-    # TODO: In the future if probably want to base64 encode.
+    # TODO: In the future, we want to base64 encode.
     # Use: base64.b64encode(some peice of image_svg)
     return graph_png
 
@@ -131,9 +134,9 @@ def hierarchy_pos(
       Based on this, leaf nodes at higher levels get the same space as leaf
       nodes very deep in the tree.
 
-    We use use both of these approaches simultaneously with ``leaf_vs_root_factor``
-    determining how much of the horizontal space is based on the bottom up
-    or top down approaches.  ``0`` gives pure bottom up, while 1 gives pure top
+    We use both of these approaches simultaneously with ``leaf_vs_root_factor. ``
+    determining how much of the horizontal space is based on the bottom-up or top-down approaches.
+    ``0`` gives pure bottom-up, while 1 gives pure top-
     down.
 
     From EoN (Epidemics on Networks): a fast, flexible Python package
@@ -191,7 +194,7 @@ def hierarchy_pos(
         return cached_pair
 
     # These get swapped if tree edge directions point to the root.
-    decendants = nx.descendants
+    descendants = nx.descendants
     out_degree = G.out_degree if hasattr(G, "out_degree") else G.degree
     neighbors = G.neighbors
 
@@ -199,11 +202,11 @@ def hierarchy_pos(
         if isinstance(G, nx.DiGraph):
             zero_outs = [n for n in G.out_degree() if n[1] == 0]
             if len(zero_outs) == 1 and len(G) > 2:
-                # We unequivocally have a directed that points from leave to the root.
-                # The case where we have a one or two node graph is ambiguous.
+                # We have a directed edge from a leaf to the root.
+                # The case where we have a one- or two-node graph is ambiguous.
                 root = list(nx.topological_sort(G))[-1]
                 # Swap motion functions
-                decendants = nx.ancestors
+                descendants = nx.ancestors
                 out_degree = G.in_degree
                 neighbors = G.predecessors
             else:
@@ -278,7 +281,9 @@ def hierarchy_pos(
 
     xcenter = width / 2.0
     if isinstance(G, nx.DiGraph):
-        leafcount = len([node for node in decendants(G, root) if out_degree(node) == 0])
+        leafcount = len(
+            [node for node in descendants(G, root) if out_degree(node) == 0]
+        )
     elif isinstance(G, nx.Graph):
         leafcount = len(
             [
@@ -288,7 +293,7 @@ def hierarchy_pos(
             ]
         )
 
-    rootpos, leafpos, leaf_count = _hierarchy_pos(
+    rootpos, leafpos, _leaf_count = _hierarchy_pos(
         G,
         root,
         0,
@@ -307,19 +312,19 @@ def hierarchy_pos(
         )
     #    pos = {node:(leaf_vs_root_factor*x1+(1-leaf_vs_root_factor)*x2, y1) for ((x1,y1), (x2,y2)) in (leafpos[node], rootpos[node]) for node in rootpos}
     xmax = max(x for x, y in pos.values())
-    y_list = {}
+    y_dict: dict[int, set] = {}
     for node in pos:
         x, y = pos[node] = (pos[node][0] * width / xmax, pos[node][1])
-        y_list[y] = y_list.get(y, set([]))
-        y_list[y].add(x)
+        y_dict[y] = y_dict.get(y, set())
+        y_dict[y].add(x)
 
     min_sep = xmax
-    for y in y_list.keys():
-        x_list = sorted(y_list[y])
-        n = len(x_list) - 1
+    for y, x in y_dict.items():
+        x_sorted = sorted(x)
+        n = len(x_sorted) - 1
         if n <= 0:
             continue
-        min_sep = min([x_list[i + 1] - x_list[i] for i in range(n)] + [min_sep])
+        min_sep = min([x_sorted[i + 1] - x_sorted[i] for i in range(n)] + [min_sep])
     cached_pair = pos, min_sep
     return cached_pair
 
@@ -349,7 +354,7 @@ def harmonize_parameters(G, draw_options: dict):
         draw_options["width"] = width
 
     if "font_size" not in draw_options:
-        # FIXME: should also take into consideration max width of label.
+        # FIXME: should also take into consideration the maximum width of a label.
         font_size = clamp(
             int((node_size * DEFAULT_POINT_SIZE) / DEFAULT_NODE_SIZE), min=1, max=18
         )
@@ -370,8 +375,8 @@ def png_format_graph(G, **options):
     return get_png_graph()
 
 
-def spiral_equidistant_layout(G, *args, **kwargs):
-    return nx.spiral_layout(G, equidistant=True, *args, **kwargs)
+def spiral_equidistant_layout(G, **kwargs):
+    return nx.spiral_layout(G, equidistant=True, **kwargs)
 
 
 def tree_layout(G):
