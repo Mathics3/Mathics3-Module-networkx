@@ -54,7 +54,7 @@ class BalancedTree(_NetworkXBuiltin):
     }
 
     options = DEFAULT_TREE_OPTIONS
-    summary_text: Final[str] = "build a balanced tree graph"
+    summary_text = "build a balanced tree graph"
 
     def eval(
         self, r: Integer, h: Integer, expression, evaluation: Evaluation, options: dict
@@ -103,7 +103,7 @@ generated/networkx.generators.classic.barbell_graph.html</url>, <url>
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
     }
-    summary_text: Final[str] = "build a n-m Barbell graph"
+    summary_text = "build a n-m Barbell graph"
 
     def eval(
         self,
@@ -174,7 +174,7 @@ generated/networkx.generators.classic.binomial_tree.html</url>, <url>
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "mem": "Out of memory",
     }
-    summary_text: Final[str] = "build a binomial tree"
+    summary_text = "build a binomial tree"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
@@ -218,7 +218,7 @@ generated/networkx.generators.classic.complete_multipartite_graph.html</url>, <u
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
 
-    summary_text: Final[str] = "build a completely-connected graph"
+    summary_text = "build a completely-connected graph"
 
     def eval(self, n: Integer, expression, evaluation: Evaluation, options: dict):
         "expression: CompleteGraph[n_Integer, OptionsPattern[CompleteGraph]]"
@@ -261,7 +261,7 @@ generated/networkx.generators.classic.full_rary_tree.html</url>, <url>
     """
 
     options = DEFAULT_TREE_OPTIONS
-    summary_text: Final[str] = "build a complete k-ary tree"
+    summary_text = "build a complete k-ary tree"
 
     def eval(
         self, k: Integer, n: Integer, expression, evaluation: Evaluation, options: dict
@@ -304,7 +304,7 @@ class CycleGraph(_NetworkXBuiltin):
      = -Graph-
     """
 
-    summary_text: Final[str] = "build a cycle graph"
+    summary_text = "build a cycle graph"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
@@ -338,7 +338,7 @@ generated/networkx.generators.atlas.graph_atlas.html
     messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
-    summary_text: Final[str] = "retrieve a graph by number from the NetworkX Atlas"
+    summary_text = "retrieve a graph by number from the NetworkX Atlas"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
@@ -642,7 +642,7 @@ class StarGraph(_NetworkXBuiltin):
     messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
-    summary_text: Final[str] = "build a star graph"
+    summary_text = "build a star graph"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict

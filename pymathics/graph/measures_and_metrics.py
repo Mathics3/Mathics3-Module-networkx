@@ -5,7 +5,7 @@ Measures include basic measures, such as the number of vertices and edges, \
 connectivity, degree measures, centrality, and so on.
 """
 
-from typing import ClassVar, Final
+from typing import ClassVar
 
 import networkx as nx
 from mathics.core.atoms import Integer, Integer1, Integer2, Integer3
@@ -78,7 +78,7 @@ class EdgeCount(_PatternCount):
     """
 
     no_doc = False
-    summary_text: Final[str] = "count edges in graph"
+    summary_text = "count edges in graph"
 
     def _items(self, graph):
         return graph.G.edges
@@ -129,7 +129,7 @@ class GraphDistance(_NetworkXBuiltin):
      = {Infinity, 1, 0, 1, 1}
     """
 
-    summary_text: Final[str] = "get path distance"
+    summary_text = "get path distance"
 
     def eval_s(
         self, graph, s, expression, evaluation: Evaluation, options: dict
@@ -190,7 +190,7 @@ class VertexCount(_PatternCount):
     """
 
     no_doc = False
-    summary_text: Final[str] = "count vertices in graph"
+    summary_text = "count vertices in graph"
 
     def _items(self, graph):
         return graph.G.nodes
@@ -227,7 +227,7 @@ class VertexDegree(_NetworkXBuiltin):
     """
 
     no_doc: bool = False
-    summary_text: Final[str] = "list graph vertex degrees"
+    summary_text = "list graph vertex degrees"
 
     def eval(self, graph, evaluation, options):
         "%(name)s[graph_, OptionsPattern[%(name)s]]"
