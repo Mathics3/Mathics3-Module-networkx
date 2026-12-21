@@ -9,9 +9,7 @@ from collections.abc import Callable
 from inspect import isgenerator
 from typing import ClassVar, Final, Optional, Union
 
-from mathics.builtin.no_meaning.infix_extra import (
-    DirectedEdge as GenericDirectedEdge,
-)
+from mathics.builtin.no_meaning.infix_extra import DirectedEdge as GenericDirectedEdge
 from mathics.builtin.no_meaning.infix_extra import (
     UndirectedEdge as GenericUndirectedEdge,
 )

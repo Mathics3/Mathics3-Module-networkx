@@ -3,6 +3,7 @@ Unit tests for pymathics.graph.algorithms
 """
 
 from test.helper import check_evaluation, evaluate, evaluate_value
+
 import pytest
 
 
