@@ -55,6 +55,9 @@ dev = [
 # File of codespell words to ignore
 ignore-words = "codespell-ignore.txt"
 
+[tool.isort]
+profile = "black"
+
 [tool.mypy]
 namespace_packages = true
 explicit_package_bases = true

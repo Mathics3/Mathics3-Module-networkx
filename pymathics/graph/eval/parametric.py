@@ -2,8 +2,6 @@
 evaluation methods for Parametric Graphs
 """
 
-from typing import Optional
-
 import networkx as nx
 from mathics.core.atoms import Integer
 from mathics.core.evaluation import Evaluation
@@ -14,12 +12,12 @@ from pymathics.graph.eval.harary import hkn_harary_graph
 
 def eval_complete_graph(
     self, n: Integer, expression, evaluation: Evaluation, options: dict
-) -> Optional[Graph]:
+) -> Graph | None:
     py_n = n.value
 
     if py_n < 1:
         evaluation.message(self.get_name(), "ilsmp", expression)
-        return
+        return None
 
     args = (py_n,)
     g = graph_helper(
@@ -34,7 +32,7 @@ def eval_complete_graph(
 
 def eval_full_rary_tree(
     self, r: Integer, n: Integer, expression, evaluation: Evaluation, options: dict
-) -> Optional[Graph]:
+) -> Graph | None:
     """
     Call ``networkx.full_rary_tree()`` using parameters, ``r`` and ``t``.
     """
@@ -42,12 +40,12 @@ def eval_full_rary_tree(
 
     if py_r < 0:
         evaluation.message(self.get_name(), "ilsmp", expression)
-        return
+        return None
 
     py_n = n.value
     if py_n < 0:
         evaluation.message(self.get_name(), "ilsmp", expression)
-        return
+        return None
 
     args = (py_r, py_n)
     g = graph_helper(nx.full_rary_tree, options, True, "tree", evaluation, 0, *args)
@@ -61,17 +59,17 @@ def eval_full_rary_tree(
 
 def eval_hkn_harary(
     self, k: Integer, n: Integer, expression, evaluation: Evaluation, options: dict
-) -> Optional[Graph]:
+) -> Graph | None:
     py_k = k.value
 
     if py_k < 0:
         evaluation.message(self.get_name(), "ilsmp", expression)
-        return
+        return None
 
     py_n = n.value
     if py_n < 0:
         evaluation.message(self.get_name(), "ilsmp2", expression)
-        return
+        return None
 
     args = (py_k, py_n)
     g = graph_helper(

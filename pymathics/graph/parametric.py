@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
 """
 Parametric Graphs
 """
 
-from typing import Optional
+import itertools
+from typing import ClassVar, Final
 
 import networkx as nx
 from mathics.core.atoms import Integer, Integer2
@@ -47,7 +47,7 @@ class BalancedTree(_NetworkXBuiltin):
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
         "mem": "Out of memory",
@@ -58,7 +58,7 @@ class BalancedTree(_NetworkXBuiltin):
 
     def eval(
         self, r: Integer, h: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression:%(name)s[r_Integer, h_Integer, OptionsPattern[%(name)s]]"
         py_r = r.value
 
@@ -99,7 +99,7 @@ generated/networkx.generators.classic.barbell_graph.html</url>, <url>
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
     }
@@ -112,18 +112,18 @@ generated/networkx.generators.classic.barbell_graph.html</url>, <url>
         expression,
         evaluation: Evaluation,
         options: dict,
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: BarbellGraph[m1_Integer, m2_Integer, OptionsPattern[BarbellGraph]]"
         py_m1 = m1.value
 
         if py_m1 < 0:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         py_m2 = m2.value
         if py_m2 < 0:
             evaluation.message(self.get_name(), "ilsmp2", expression)
-            return
+            return None
 
         args = (py_m1, py_m2)
         g = graph_helper(
@@ -170,7 +170,7 @@ generated/networkx.generators.classic.binomial_tree.html</url>, <url>
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "mem": "Out of memory",
     }
@@ -178,13 +178,13 @@ generated/networkx.generators.classic.binomial_tree.html</url>, <url>
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: %(name)s[n_Integer, OptionsPattern[%(name)s]]"
         py_n = n.value
 
         if py_n < 0:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         args = (py_n,)
         g = graph_helper(nx.binomial_tree, options, True, "tree", evaluation, 0, *args)
@@ -214,7 +214,7 @@ generated/networkx.generators.classic.complete_multipartite_graph.html</url>, <u
      = -Graph-
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
 
@@ -226,10 +226,11 @@ generated/networkx.generators.classic.complete_multipartite_graph.html</url>, <u
 
     def eval_multipartite(
         self, n, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "CompleteGraph[n_List, OptionsPattern[CompleteGraph]]"
         if all(isinstance(i, Integer) for i in n.elements):
             return Graph(nx.complete_multipartite_graph(*[i.value for i in n.elements]))
+        return None
 
 
 class CompleteKaryTree(_NetworkXBuiltin):
@@ -307,7 +308,7 @@ class CycleGraph(_NetworkXBuiltin):
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: CycleGraph[n_Integer, OptionsPattern[CycleGraph]]"
         n_int = n.value
         if n_int < 3:
@@ -334,20 +335,20 @@ generated/networkx.generators.atlas.graph_atlas.html
      = -Graph-
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
     summary_text = "retrieve a graph by number from the NetworkX Atlas"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: GraphAtlas[n_Integer, OptionsPattern[GraphAtlas]]"
         py_n = n.value
 
         if py_n < 1:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         args = (py_n,)
         g = graph_helper(
@@ -384,7 +385,7 @@ class HknHararyGraph(_NetworkXBuiltin):
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
     }
@@ -420,7 +421,7 @@ class HmnHararyGraph(_NetworkXBuiltin):
      = -Graph-
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
     }
@@ -429,19 +430,19 @@ class HmnHararyGraph(_NetworkXBuiltin):
 
     def eval(
         self, n: Integer, m: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: %(name)s[n_Integer, m_Integer, OptionsPattern[%(name)s]]"
         py_n = n.value
 
         if py_n < 0:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         py_m = m.value
 
         if py_m < 0:
             evaluation.message(self.get_name(), "ilsmp2", expression)
-            return
+            return None
 
         args = (py_n, py_m)
         g = graph_helper(
@@ -478,7 +479,7 @@ class KaryTree(_NetworkXBuiltin):
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
         "ilsmp2": "Expected a non-negative integer at position 2 in ``.",
         "mem": "Out of memory",
@@ -489,13 +490,13 @@ class KaryTree(_NetworkXBuiltin):
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: KaryTree[n_Integer, OptionsPattern[KaryTree]]"
         return eval_full_rary_tree(self, Integer2, n, expression, evaluation, options)
 
     def eval_with_k(
         self, n: Integer, k: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: KaryTree[n_Integer, k_Integer, OptionsPattern[KaryTree]]"
         return eval_full_rary_tree(self, k, n, expression, evaluation, options)
 
@@ -517,20 +518,20 @@ class LadderGraph(_NetworkXBuiltin):
      = -Graph-
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
     summary_text = "build a ladder tree"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: LadderGraph[n_Integer, OptionsPattern[LadderGraph]]"
         py_n = n.value
 
         if py_n < 1:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         args = (py_n,)
         g = graph_helper(
@@ -565,7 +566,7 @@ class PathGraph(_NetworkXBuiltin):
         elements = e.elements
 
         def edges():
-            for u, v in zip(elements, elements[1:]):
+            for u, v in itertools.pairwise(elements):
                 yield Expression(SymbolUndirectedEdge, u, v)
 
         g = _graph_from_list(edges(), options)
@@ -593,7 +594,7 @@ class RandomTree(_NetworkXBuiltin):
 
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a non-negative integer at position 1 in ``.",
     }
 
@@ -601,13 +602,13 @@ class RandomTree(_NetworkXBuiltin):
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: RandomTree[n_Integer, OptionsPattern[RandomTree]]"
         py_n = n.value
 
         if py_n < 0:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         args = (py_n,)
         g = graph_helper(
@@ -638,20 +639,20 @@ class StarGraph(_NetworkXBuiltin):
      = -Graph-
     """
 
-    messages = {
+    messages: ClassVar[dict[str, str]] = {
         "ilsmp": "Expected a positive integer at position 1 in ``.",
     }
     summary_text = "build a star graph"
 
     def eval(
         self, n: Integer, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: StarGraph[n_Integer, OptionsPattern[StarGraph]]"
         py_n = n.value
 
         if py_n < 1:
             evaluation.message(self.get_name(), "ilsmp", expression)
-            return
+            return None
 
         args = (py_n,)
         g = graph_helper(nx.star_graph, options, False, "spring", evaluation, 0, *args)

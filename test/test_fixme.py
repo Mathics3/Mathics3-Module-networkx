@@ -1,8 +1,9 @@
-# -*- coding: utf-8 -*-
 """
 Unit tests for pymathics.graph.algorithms
 """
+
 from test.helper import check_evaluation, evaluate, evaluate_value
+
 import pytest
 
 
@@ -63,7 +64,7 @@ def test_edgecount(str_expr, str_expect):
 
 
 @pytest.mark.skip("This finds d<->a in the position 4 instead 2.")
-def test_EdgeIndex():
+def test_EdgeIndex2():
     check_evaluation("EdgeIndex[{c <-> d, d <-> a, a -> e}, d <-> a]", "2")
 
 

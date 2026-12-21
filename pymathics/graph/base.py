@@ -7,11 +7,9 @@ Core routines for working with Graphs.
 from collections import defaultdict
 from collections.abc import Callable
 from inspect import isgenerator
-from typing import Final, Optional, Union
+from typing import ClassVar, Final, Optional, Union
 
-from mathics.builtin.no_meaning.infix_extra import (
-    DirectedEdge as GenericDirectedEdge,
-)
+from mathics.builtin.no_meaning.infix_extra import DirectedEdge as GenericDirectedEdge
 from mathics.builtin.no_meaning.infix_extra import (
     UndirectedEdge as GenericUndirectedEdge,
 )
@@ -168,7 +166,7 @@ class _NetworkXBuiltin(Builtin):
 
     options = DEFAULT_GRAPH_OPTIONS
 
-    messages: Final[dict[str, str]] = {
+    messages: ClassVar[dict[str, str]] = {
         "graph": "Expected a graph at position 1 in ``.",
         "inv": "The `1` at position `2` in `3` does not belong to the graph at position 1.",
     }
@@ -193,8 +191,8 @@ class _NetworkXBuiltin(Builtin):
         elif head is SymbolList:
             return _graph_from_list(graph.elements, options)
         elif not quiet:
-
             evaluation.message(self.get_name(), "graph", expr)
+        return None
 
     def _evaluate_atom(self, graph, options, compute):
         head = graph.head
@@ -321,7 +319,7 @@ class Graph(Atom):
         if not isinstance(self.G, (nx.MultiDiGraph, nx.MultiGraph)):
             return self.G, "WEIGHT"
 
-        new_edges = defaultdict(lambda: 0)
+        new_edges: dict = defaultdict(lambda: 0)
         for u, v, w in self.G.edges.data("Pymathics`EdgeWeight", default=None):
             if w is not None:
                 w = float(w.evaluate(evaluation).to_mpmath())
@@ -1455,6 +1453,7 @@ class VertexDelete(_NetworkXBuiltin):
                 return graph.delete_vertices(what.elements)
             else:
                 return graph.delete_vertices([what])
+        return None
 
 
 class VertexIndex(_NetworkXBuiltin):
@@ -1594,3 +1593,4 @@ class EdgeDelete(_NetworkXBuiltin):
                 return graph.delete_edges(what.elements)
             else:
                 return graph.delete_edges([what])
+        return None

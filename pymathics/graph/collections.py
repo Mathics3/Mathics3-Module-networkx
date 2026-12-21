@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
-
 """
 Collection classes
 """
-
 
 from pymathics.graph.graphsymbols import SymbolDirectedEdge
 
@@ -48,7 +45,7 @@ class _Collection:
 
     def delete(self, expressions):
         index = self.get_index()
-        trash = set(index[x] for x in expressions)
+        trash = {index[x] for x in expressions}
         deleted = [self.expressions[i] for i in trash]
         self.expressions = [x for i, x in enumerate(self.expressions) if i not in trash]
         self.properties = [x for i, x in enumerate(self.properties) if i not in trash]
@@ -61,14 +58,13 @@ class _Collection:
     def get_index(self):
         index = self.index
         if index is None:
-            index = dict((v, i) for i, v in enumerate(self.expressions))
+            index = {v: i for i, v in enumerate(self.expressions)}
             self.index = index
         return index
 
     def get_properties(self):
         if self.properties:
-            for p in self.properties:
-                yield p
+            yield from self.properties
         else:
             for _ in range(len(self.expressions)):
                 yield None
@@ -95,7 +91,7 @@ class _EdgeCollection(_Collection):
     def __init__(
         self, expressions, properties=None, index=None, n_directed=0, n_undirected=0
     ):
-        super(_EdgeCollection, self).__init__(expressions, properties, index)
+        super().__init__(expressions, properties, index)
         self.counts = (n_directed, n_undirected)
 
     def is_mixed(self):
@@ -114,11 +110,11 @@ class _EdgeCollection(_Collection):
         )
 
     def extend(self, expressions, properties):
-        added = super(_EdgeCollection, self).extend(expressions, properties)
+        added = super().extend(expressions, properties)
         self.counts = _count_edges(self.counts, added, 1)
         return added
 
     def delete(self, expressions):
-        deleted = super(_EdgeCollection, self).delete(expressions)
+        deleted = super().delete(expressions)
         self.counts = _count_edges(self.counts, deleted, -1)
         return deleted

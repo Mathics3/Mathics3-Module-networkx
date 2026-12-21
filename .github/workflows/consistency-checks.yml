@@ -19,7 +19,7 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Install Mathics3-Module-Networkx.graph with minimum dependencies
+    - name: Install PIP dependencies
       run: |
         python -m pip install --upgrade pip
         python -m pip install pytest
@@ -32,9 +32,14 @@ jobs:
         git clone https://github.com/Mathics3/mathics-core
         (cd mathics-core && pip3 install -e .[full])
         python -m pip install -e git+https://github.com/Mathics3/Mathics3-Module-Base#egg=Mathics3-Module-Base
-    - name: install pymathics graph
+    - name: install Mathics3-Module-Networkx
       run: |
         python -m pip install -e . --no-build-isolation
+    - name: Check using precommit hooks
+      run: |
+        python -m pip install pre-commit
+        pre-commit run
+
     - name: Test Mathics3 Consistency and Style
       run: |
         make check-consistency-and-style

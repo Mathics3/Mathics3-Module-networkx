@@ -2,15 +2,13 @@ import glob
 import importlib
 import os
 import os.path as osp
-import pkgutil
 
 import pytest
-
-from pymathics.graph import __file__ as module_initfile_path
-
 from mathics.core.builtin import Builtin
 from mathics.core.load_builtin import name_is_builtin_symbol
 from mathics.doc.gather import skip_doc
+
+from pymathics.graph import __file__ as module_initfile_path
 
 # Get file system path name for mathics.builtin
 module_path = osp.dirname(module_initfile_path)
@@ -64,10 +62,8 @@ if CHECK_GRAMMAR:
 
         language_tool = language_tool_python.LanguageToolPublicAPI("en-US")
         # , config={ 'cacheSize': 1000, 'pipelineCaching': True })
-    except Exception:
+    except ImportError:
         pass
-
-module_subdirs = tuple()
 
 __py_files__ = [
     osp.basename(f[0:-3]) for f in glob.glob(osp.join(module_path, "[a-z]*.py"))
@@ -77,9 +73,9 @@ __py_files__ = [
 def import_module(module_name: str):
     try:
         module = importlib.import_module("pymathics.graph." + module_name)
-    except Exception as e:
+    except (ImportError, ModuleNotFoundError) as e:
         print(e)
-        return None
+        return
 
     modules[module_name] = module
 
@@ -88,14 +84,7 @@ def import_module(module_name: str):
 module_names = [f for f in __py_files__]
 
 
-for subdir in module_subdirs:
-    import_name = f"pymathics.graph.{subdir}"
-    builtin_module = importlib.import_module(import_name)
-    for importer, modname, ispkg in pkgutil.iter_modules(builtin_module.__path__):
-        module_names.append(f"{subdir}.{modname}")
-
-
-modules = dict()
+modules: dict = {}
 for module_name in module_names:
     import_module(module_name)
 
@@ -103,6 +92,8 @@ for module_name in module_names:
 
 
 def check_grammar(text: str):
+    if language_tool is None:
+        return True
     matches = language_tool.check(text)
     filtered_matches = []
     if matches:

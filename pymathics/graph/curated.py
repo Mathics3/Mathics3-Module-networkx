@@ -2,8 +2,10 @@
 Curated Graphs
 """
 
+from collections.abc import Callable
+from typing import Final
+
 import networkx as nx
-from typing import Callable, Dict, Optional, Tuple
 from mathics.core.evaluation import Evaluation
 
 from pymathics.graph.base import Graph, _NetworkXBuiltin, graph_helper
@@ -27,7 +29,7 @@ class GraphData(_NetworkXBuiltin):
 
     def eval(
         self, name, expression, evaluation: Evaluation, options: dict
-    ) -> Optional[Graph]:
+    ) -> Graph | None:
         "expression: GraphData[name_String, OptionsPattern[GraphData]]"
         py_name = name.get_string_value()
         fn, layout = WL_TO_NETWORKX_FN.get(py_name, (None, None))
@@ -36,7 +38,7 @@ class GraphData(_NetworkXBuiltin):
                 py_name += "_graph"
             if py_name in ("LCF_graph", "make_small_graph"):
                 # These graphs require parameters
-                return
+                return None
             import inspect
 
             fn = dict(inspect.getmembers(nx, inspect.isfunction)).get(py_name, None)
@@ -48,9 +50,10 @@ class GraphData(_NetworkXBuiltin):
             if g is not None:
                 g.G.name = py_name
             return g
+        return None
 
 
-WL_TO_NETWORKX_FN: Dict[str, Tuple[Callable, Optional[str]]] = {
+WL_TO_NETWORKX_FN: Final[dict[str, tuple[Callable, str | None]]] = {
     "DodecahedralGraph": (nx.dodecahedral_graph, None),
     "DiamondGraph": (nx.diamond_graph, "spring"),
     "PappusGraph": (nx.pappus_graph, "circular"),
