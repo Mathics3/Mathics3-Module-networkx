@@ -38,8 +38,8 @@ def check_evaluation(
     expected_messages: tuple | None = None,
 ):
     """
-    Helper function to test Mathics expression against
-    its results
+    Helper function to test a Mathics3 expression against
+    its results.
 
     Compares the expressions represented by ``str_expr`` and  ``str_expected`` by evaluating
     the first, and optionally, the second.
